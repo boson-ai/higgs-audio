@@ -241,9 +241,7 @@ class HiggsAudioModelClient:
 
     def _init_static_kv_cache(self):
         cache_config = copy.deepcopy(self._model.config.text_config)
-        cache_config.num_hidden_layers = self._model.config.text_config.num_hidden_layers
-        if self._model.config.audio_dual_ffn_layers:
-            cache_config.num_hidden_layers += len(self._model.config.audio_dual_ffn_layers)
+        cache_config.num_hidden_layers = self._model.num_kv_cache_layers
         # A list of KV caches for different lengths
         self.kv_caches = {
             length: StaticCache(
