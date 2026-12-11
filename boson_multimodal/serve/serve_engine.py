@@ -232,9 +232,7 @@ class HiggsAudioServeEngine:
 
         # Prepare KV caches for different lengths
         cache_config = deepcopy(self.model.config.text_config)
-        cache_config.num_hidden_layers = self.model.config.text_config.num_hidden_layers
-        if self.model.config.audio_dual_ffn_layers:
-            cache_config.num_hidden_layers += len(self.model.config.audio_dual_ffn_layers)
+        cache_config.num_hidden_layers = self.model.num_kv_cache_layers
         # A list of KV caches for different lengths
         self.kv_caches = {
             length: StaticCache(

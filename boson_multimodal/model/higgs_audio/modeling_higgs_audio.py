@@ -874,6 +874,9 @@ class HiggsAudioModel(HiggsAudioPreTrainedModel, GenerationMixin):
             raise NotImplementedError(f"Audio adapter type {config.audio_adapter_type} not implemented.")
 
         self.num_activation_checkpointing_layers = len(self.layers)
+        # Number of layer slots in the KV cache. Every decoder layer uses one slot for its self-attention, and a
+        # dual-FFN layer with `use_audio_out_self_attention` uses a second one for its audio attention.
+        self.num_kv_cache_layers = layer_idx
 
         self.decode_graph_runners = defaultdict(dict[bool, CUDAGraphRunner])
         self.norm = LlamaRMSNorm(config.text_config.hidden_size, eps=config.text_config.rms_norm_eps)
@@ -1452,11 +1455,8 @@ class HiggsAudioModel(HiggsAudioPreTrainedModel, GenerationMixin):
         return model_kwargs
 
     def _copy_kv_cache(self, from_cache: Cache, to_cache: Cache):
-        num_layers = self.config.text_config.num_hidden_layers
-        if self.config.audio_dual_ffn_layers is not None:
-            num_layers += len(self.config.audio_dual_ffn_layers)
-        """ Copy the key-value pairs from one cache to another. """
-        for layer_idx in range(num_layers):
+        """Copy the key-value pairs from one cache to another."""
+        for layer_idx in range(self.num_kv_cache_layers):
             from_cache_size = from_cache.get_max_cache_shape()
             assert to_cache.get_max_cache_shape() >= from_cache_size, (
                 f"The target cache size {to_cache.get_max_cache_shape()} is smaller than the source cache size {from_cache_size}."
