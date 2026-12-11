@@ -4,7 +4,7 @@ import torch.nn.functional as F
 import math
 from typing import List, Tuple
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import List, Optional
 from transformers.models.whisper.processing_whisper import WhisperProcessor
 
@@ -234,7 +234,8 @@ class HiggsAudioSampleCollator:
                 # assert audio_in_chunk_len == processed_sample.num_audios(), f"Mismatch: audio_in_chunk_len={audio_in_chunk_len}, processed_sample.num_audios()={processed_sample.num_audios()}"
                 processed_batch.append(processed_sample)
         else:
-            processed_batch = batch
+            # Copy the list so that replacing samples below never changes the caller's batch.
+            processed_batch = list(batch)
 
         # Get the max sequence length based on processed batch
         max_seq_length = _ceil_to_nearest(max([len(sample.input_ids) for sample in processed_batch]), self.round_to)
@@ -261,9 +262,14 @@ class HiggsAudioSampleCollator:
             audio_out_ids = audio_ids[audio_out_mask]
 
             if return_labels:
-                audio_out_no_train_flag.append(processed_batch[i].label_ids[audio_out_mask] < 0)
+                label_ids_i = processed_batch[i].label_ids
+                audio_out_no_train_flag.append(label_ids_i[audio_out_mask] < 0)
                 if self.mask_audio_out_token_label:
-                    processed_batch[i].label_ids[audio_out_mask] = -100
+                    # Mask a copy. The sample's tensors are owned by the dataset; writing -100 into them in place
+                    # makes the next collation of the same sample see every audio-out segment as "do not train".
+                    label_ids_i = label_ids_i.clone()
+                    label_ids_i[audio_out_mask] = -100
+                    processed_batch[i] = replace(processed_batch[i], label_ids=label_ids_i)
 
             # Process audio inputs
             if self.return_audio_in_tokens:
