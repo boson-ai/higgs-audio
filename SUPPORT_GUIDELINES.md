@@ -5,7 +5,7 @@ Thank you for your interest in this project! Before opening an issue, please tak
 ## Self-Check First
 - Write your question in **English** or include an English translation so the community can understand and assist you better.
 - Verify that you have **installed the correct version** of the package.
-- Check the GitHub [README](README.md), [Hugging Face Space](https://huggingface.co/spaces/smola/higgs_audio_v2), [Model Card](https://huggingface.co/bosonai/higgs-audio-v2-generation-3B-base) and existing issues — many questions already have answers.
+- Check the GitHub [README](README.md), [Hugging Face Space](https://huggingface.co/spaces/smola/higgs_audio_v2), [Model Card](https://huggingface.co/bosonai/higgs-tts-2-3b-base) and existing issues — many questions already have answers.
 - Ensure your problem can be **reproduced** and is directly related to this project.
 
 ## Asking Properly

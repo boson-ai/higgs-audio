@@ -1,11 +1,11 @@
 <!--
   Archived documentation for Higgs Audio v2 / v2.5.
-  For the latest model (Higgs Audio v3), see the main README:
+  For the latest model (Higgs TTS 3, first published as Higgs Audio v3), see the main README:
   https://github.com/boson-ai/higgs-audio/blob/main/README.md
 -->
 
 > [!NOTE]
-> **This page is the archived guide for Higgs Audio v2 / v2.5.** The latest model, **Higgs Audio v3**, does **not** depend on this repository — see the [main README](./README.md) and use the [Hugging Face weights](https://huggingface.co/bosonai/higgs-audio-v3-tts-4b) or the [Boson AI API](https://docs.boson.ai/models/higgs-audio-tts/overview). Everything below is kept for v2 / v2.5 reference.
+> **This page is the archived guide for Higgs Audio v2 / v2.5, now named Higgs TTS 2 / 2.5.** The latest model, **Higgs TTS 3**, does **not** depend on this repository — see the [main README](./README.md) and use the [Hugging Face weights](https://huggingface.co/bosonai/higgs-tts-3-4b) or the [Boson AI API](https://docs.boson.ai/models/higgs-tts/overview). The v2 weights are now at [`bosonai/higgs-tts-2-3b-base`](https://huggingface.co/bosonai/higgs-tts-2-3b-base); the old repo name `bosonai/higgs-audio-v2-generation-3B-base` used below still redirects there. Everything below is kept for v2 / v2.5 reference.
 
 <h1 align="center">Higgs Audio: Redefining Expressiveness in Audio Generation</h1>
 
