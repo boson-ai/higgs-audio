@@ -102,8 +102,11 @@ def revert_delay_pattern(data):
     assert len(data.shape) == 2
     out_l = []
     num_codebooks = data.shape[0]
+    # Clamp at zero: with fewer than `num_codebooks` steps no frame is complete yet, and a negative end index would
+    # wrap around and give the codebooks different lengths.
+    out_len = max(data.shape[1] - num_codebooks + 1, 0)
     for i in range(num_codebooks):
-        out_l.append(data[i : (i + 1), i : (data.shape[1] - num_codebooks + 1 + i)])
+        out_l.append(data[i : (i + 1), i : i + out_len])
     return torch.cat(out_l, dim=0)
 
 

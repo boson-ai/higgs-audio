@@ -395,20 +395,24 @@ class HiggsAudioServeEngine:
                 seed=seed,
             )
 
-            if len(outputs[1]) > 0:
-                wv_list = []
-                for output_audio in outputs[1]:
-                    vq_code = revert_delay_pattern(output_audio).clip(0, self.audio_codebook_size - 1)[:, 1:-1]
-                    wv_numpy = self.audio_tokenizer.decode(vq_code.unsqueeze(0))[0, 0]
-                    wv_list.append(wv_numpy)
-                wv_numpy = np.concatenate(wv_list)
-            else:
-                wv_numpy = None
+            # `outputs[1]` holds one delay-pattern tensor per generated audio segment. It is empty when the model
+            # answers with text only.
+            audio_segments = outputs[1]
+            wv_list = []
+            for output_audio in audio_segments:
+                # Drop the audio-stream bos / eos frames.
+                vq_code = revert_delay_pattern(output_audio).clip(0, self.audio_codebook_size - 1)[:, 1:-1]
+                if vq_code.shape[1] == 0:
+                    # The segment was closed (or cut by max_new_tokens) before it produced a full frame.
+                    continue
+                wv_list.append(self.audio_tokenizer.decode(vq_code.unsqueeze(0))[0, 0])
+            wv_numpy = np.concatenate(wv_list) if wv_list else None
 
             # We only support one request at a time now
             generated_text_tokens = outputs[0][0].cpu().numpy()[len(prompt_token_ids) :]
             generated_text = self.tokenizer.decode(generated_text_tokens)
-            generated_audio_tokens = outputs[1][0].cpu().numpy()
+            generated_audio_tokens = audio_segments[0].cpu().numpy() if audio_segments else None
+            num_audio_tokens = sum(segment.shape[1] for segment in audio_segments)
             return HiggsAudioResponse(
                 audio=wv_numpy,
                 generated_audio_tokens=generated_audio_tokens,
@@ -417,10 +421,8 @@ class HiggsAudioServeEngine:
                 generated_text_tokens=generated_text_tokens,
                 usage={
                     "prompt_tokens": prompt_token_ids.shape[0],
-                    "completion_tokens": generated_text_tokens.shape[0] + generated_audio_tokens.shape[1],
-                    "total_tokens": (
-                        prompt_token_ids.shape[0] + generated_text_tokens.shape[0] + generated_audio_tokens.shape[1]
-                    ),
+                    "completion_tokens": generated_text_tokens.shape[0] + num_audio_tokens,
+                    "total_tokens": prompt_token_ids.shape[0] + generated_text_tokens.shape[0] + num_audio_tokens,
                     "cached_tokens": 0,
                 },
             )
